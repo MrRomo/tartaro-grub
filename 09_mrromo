@@ -1,0 +1,61 @@
+#!/bin/sh
+# tartaro's boot menu: "Ubuntu server 26.04", "Windows 11" and "Advanced options".
+#
+# The Linux entries still come from Ubuntu's own 10_linux, so new kernels show up by themselves. This
+# script runs it (install.sh takes away its execute bit, so grub-mkconfig does not run it a second
+# time), renames its first entry and gives it the theme's icon, and moves the firmware entry of
+# 30_uefi-firmware into the advanced options.
+set -e
+
+. "$pkgdatadir/grub-mkconfig_lib"
+
+theme=themes/mrromo
+windows=/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi
+
+linux="$(sh /etc/grub.d/10_linux)"
+firmware="$(sh /etc/grub.d/30_uefi-firmware)" || firmware=
+
+# part head|main|advanced|tail: one piece of 10_linux's output.
+part () {
+    printf '%s\n' "$linux" | awk -v want="$1" '
+        BEGIN { at = "head" }
+        at == "head" && /^menuentry / { at = "main" }
+        at == "tail" && /^submenu / && !seen { at = "advanced"; seen = 1 }
+        at == want { print }
+        (at == "main" || at == "advanced") && /^}/ { at = "tail" }'
+}
+
+main="$(part main)"
+advanced="$(part advanced)"
+
+# Not the shape this script knows (a new GRUB, say): keep Ubuntu's own entries as they are.
+if [ -z "$main" ] || [ -z "$advanced" ]; then
+    grub_warn "09_mrromo: 10_linux has changed; using its entries unchanged"
+    printf '%s\n' "$linux"
+    exit 0
+fi
+
+part head
+printf '%s\n' "$main" | sed "1s/^menuentry '[^']*'/menuentry 'Ubuntu server 26.04' --class tartaro-ubuntu/"
+
+if [ -f "$windows" ]; then
+    echo "Found Windows Boot Manager: $windows" >&2
+    device="$(${grub_probe} --target=device "$windows")"
+    cat << END
+menuentry 'Windows 11' --class tartaro-windows --class windows --class os \$menuentry_id_option 'windows-11' {
+$(prepare_grub_to_access_device "$device" | sed 's/^/	/')
+	chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+}
+END
+else
+    grub_warn "09_mrromo: $windows not found; no Windows entry"
+fi
+
+printf '%s\n' "$advanced" | sed \
+    -e "1s/^submenu '[^']*'/submenu 'Advanced options' --class tartaro-advanced/" \
+    -e "1a\\
+	set theme=\"\${prefix}/$theme/advanced.txt\"" \
+    -e '$d'
+printf '%s\n' "$firmware" | sed 's/^/	/'
+echo '}'
+part tail

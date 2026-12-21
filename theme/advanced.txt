@@ -1,0 +1,74 @@
+# mrromo: tartaro's boot menu. Built by make_theme.py; edit that, not this.
+title-text: ""
+desktop-image: "advanced-1440.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#020308"
+terminal-font: "Unifont Regular 16"
+terminal-box: "term_*.png"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+terminal-border: "0"
+
++ image {
+  left = 0
+  top = 100%-32
+  width = 240
+  height = 32
+  file = "status-left.png"
+}
+
++ image {
+  left = 100%-240
+  top = 100%-32
+  width = 240
+  height = 32
+  file = "status-right.png"
+}
+
++ image {
+  left = 0
+  top = 100%-32
+  width = 100%
+  height = 32
+  file = "status.png"
+}
+
++ boot_menu {
+  left = 35%
+  width = 30%
+  top = 48%
+  height = 23%
+  item_font = "Unifont Regular 16"
+  item_color = "#7fd0ff"
+  selected_item_color = "#ffee00"
+  item_height = 32
+  item_spacing = 6
+  item_padding = 0
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  item_pixmap_style = "row_*.png"
+  selected_item_pixmap_style = "rowsel_*.png"
+  scrollbar = true
+  scrollbar_width = 8
+  scrollbar_thumb = "fill_*.png"
+  scrollbar_frame = "bar_*.png"
+}
+
++ image {
+  left = 50%-1280
+  top = -700%+10080
+  width = 2560
+  height = 1440
+  file = "advanced-1440.png"
+}
+
++ image {
+  left = 50%-960
+  top = 50%-540
+  width = 1920
+  height = 1080
+  file = "advanced-1080.png"
+}
