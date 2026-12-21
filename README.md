@@ -36,6 +36,7 @@ sudo grub-reboot "Windows 11" && sudo reboot
 | `99-mrromo.cfg` | Va a `/etc/default/grub.d`. Tiempo de espera, resolución y tema |
 | `theme/` | El tema generado, que se copia a `/boot/grub/themes/mrromo` |
 | `src/make_theme.py` | Genera `theme/` a partir de `src/assets/` |
+| `lab/` | Máquina virtual para probar el menú sin tocar tartaro |
 
 ## Cambiar el diseño
 
@@ -56,6 +57,26 @@ Tres límites de GRUB explican casi todo el código:
   de 1080p.
 - **Los porcentajes de un tema son enteros.** Con decimales, GRUB descarta el tema y muestra el menú
   de texto.
+
+## Probar antes de instalar
+
+`lab/run.sh` arranca este menú en una máquina virtual con Secure Boot, usando el shim y el GRUB
+firmados de tartaro. Necesita podman (`podman machine start`) y, solo la primera vez, acceso por SSH a
+tartaro: copia de allí los ficheros de arranque, sin sudo y sin cambiar nada.
+
+```sh
+lab/run.sh          # todo, en un minuto más o menos
+lab/run.sh shots    # el menú a 1440p, 1080p y 720p
+lab/run.sh boot     # qué arrancan las entradas de Ubuntu y Windows
+lab/run.sh undo     # que un fallo o una desinstalación dejen GRUB como estaba
+lab/run.sh fetch    # vuelve a copiar los ficheros, tras actualizar GRUB o el kernel en tartaro
+```
+
+Las capturas quedan en `lab/out/`. Si GRUB rechaza el tema, el comando termina con error y guarda la
+pantalla en `lab/out/failed-*.png`. La VM no tiene los discos de verdad: lo correcto en `boot` es un
+*kernel panic* en Ubuntu y el error `0xc000000f` en Windows, porque los dos llegaron a arrancar.
+
+`lab/cache/` guarda binarios de Ubuntu y de Microsoft y no se sube al repo.
 
 ## Licencias de terceros
 

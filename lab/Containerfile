@@ -1,0 +1,4 @@
+FROM docker.io/library/ubuntu:26.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  qemu-system-x86 ovmf grub-common grub2-common mtools dosfstools e2fsprogs gdisk cpio python3 socat \
+  && rm -rf /var/lib/apt/lists/*
